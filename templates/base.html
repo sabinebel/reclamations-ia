@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titre %}Classification des réclamations{% endblock %} — Datalab SG Assurances</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+{% if session.utilisateur %}
+<div class="mobile-topbar">
+  <span class="mobile-topbar__brand">Réclamations IA</span>
+  <span class="tag tag--primary">{{ session.utilisateur }}</span>
+</div>
+
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Navigation principale">
+    <div class="sidebar__brand">
+      Réclamations IA
+      <span>Datalab · IA Factory</span>
+    </div>
+
+    <a href="{{ url_for('predire') }}" class="nav-link {% if request.endpoint == 'predire' %}active{% endif %}">
+      <span class="nav-link__icon">✉</span> Prédiction
+    </a>
+    <a href="{{ url_for('historique') }}" class="nav-link {% if request.endpoint == 'historique' %}active{% endif %}">
+      <span class="nav-link__icon">☰</span> Historique
+    </a>
+    <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+      <span class="nav-link__icon">◆</span> Dashboard
+    </a>
+
+    <div class="sidebar__footer">
+      <div class="user-badge">
+        <div class="user-badge__avatar">{{ session.utilisateur[:2] | upper }}</div>
+        <div>{{ session.utilisateur }}</div>
+      </div>
+      <a href="{{ url_for('logout') }}" class="logout-link">Se déconnecter</a>
+    </div>
+  </nav>
+
+  <main class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for categorie, message in messages %}
+          <div class="alerte alerte--{{ 'erreur' if categorie == 'erreur' else 'info' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block contenu %}{% endblock %}
+  </main>
+</div>
+{% else %}
+  {% block contenu_public %}{% endblock %}
+{% endif %}
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

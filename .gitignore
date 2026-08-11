@@ -1,0 +1,6 @@
+data/historique.db
+logs/*.log*
+__pycache__/
+*.pyc
+venv/
+.env

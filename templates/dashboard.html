@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block titre %}Dashboard{% endblock %}
+
+{% block contenu %}
+<div class="page-header">
+  <h1>Tableau de bord</h1>
+  <p>Vue d'ensemble de l'activité de classification.</p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-card__valeur">{{ stats.total }}</div>
+    <div class="stat-card__label">Prédictions totales</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__valeur">{{ stats.confiance_moyenne }}%</div>
+    <div class="stat-card__label">Confiance moyenne</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__valeur">{{ stats.repartition | length }}</div>
+    <div class="stat-card__label">Catégories actives</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__valeur">{{ stats.historique_journalier | length }}</div>
+    <div class="stat-card__label">Jours d'activité (14 derniers jours)</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Répartition des prédictions par catégorie</h2>
+  {% if stats.repartition %}
+  <canvas id="graphique-repartition" height="90"></canvas>
+  {% else %}
+  <div class="etat-vide">Pas encore de données à afficher.</div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Activité journalière (14 derniers jours)</h2>
+  {% if stats.historique_journalier %}
+  <canvas id="graphique-journalier" height="90"></canvas>
+  {% else %}
+  <div class="etat-vide">Pas encore de données à afficher.</div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Dernières prédictions</h2>
+  {% if stats.dernieres_predictions %}
+  <table>
+    <thead><tr><th>Date</th><th>Catégorie</th><th>Confiance</th><th>Utilisateur</th></tr></thead>
+    <tbody>
+      {% for p in stats.dernieres_predictions %}
+      <tr>
+        <td style="font-family: var(--font-mono); font-size:0.78rem;">{{ p['horodatage'][:16].replace('T', ' ') }}</td>
+        <td><span class="tag tag--primary">{{ p['categorie_libelle'] }}</span></td>
+        <td><span class="tag {% if p['confiance'] >= 70 %}tag--success{% else %}tag--amber{% endif %}">{{ p['confiance'] }}%</span></td>
+        <td>{{ p['utilisateur'] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="etat-vide">Aucune prédiction enregistrée pour le moment.</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  const palette = ['#4C3575', '#7B4FA0', '#B8763A', '#2F8F5B', '#C24C4C', '#3A7CA5', '#A0527A'];
+
+  {% if stats.repartition %}
+  new Chart(document.getElementById('graphique-repartition'), {
+    type: 'bar',
+    data: {
+      labels: [{% for r in stats.repartition %}'{{ r["categorie_libelle"] }}',{% endfor %}],
+      datasets: [{
+        data: [{% for r in stats.repartition %}{{ r["nombre"] }},{% endfor %}],
+        backgroundColor: palette,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { x: { ticks: { autoSkip: false, maxRotation: 30, minRotation: 0 } } }
+    }
+  });
+  {% endif %}
+
+  {% if stats.historique_journalier %}
+  new Chart(document.getElementById('graphique-journalier'), {
+    type: 'line',
+    data: {
+      labels: [{% for j in stats.historique_journalier %}'{{ j["jour"] }}',{% endfor %}],
+      datasets: [{
+        data: [{% for j in stats.historique_journalier %}{{ j["nombre"] }},{% endfor %}],
+        borderColor: '#4C3575',
+        backgroundColor: 'rgba(76, 53, 117, 0.08)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 3,
+      }]
+    },
+    options: { plugins: { legend: { display: false } } }
+  });
+  {% endif %}
+</script>
+{% endblock %}

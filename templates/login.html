@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titre %}Connexion{% endblock %}
+
+{% block contenu_public %}
+<div class="login-shell">
+  <div class="login-card">
+    <h1>Réclamations IA</h1>
+    <p class="sous-titre">Classification automatique des e-mails de réclamation — Datalab / IA Factory</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for categorie, message in messages %}
+          <div class="alerte alerte--{{ 'erreur' if categorie == 'erreur' else 'info' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="field">
+        <label for="username">Identifiant</label>
+        <input type="text" id="username" name="username" required autofocus autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="password">Mot de passe</label>
+        <input type="password" id="password" name="password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn--primary" style="width:100%; justify-content:center;">Se connecter</button>
+    </form>
+
+    <div class="login-demo-hint">
+      Démo : demo / Demo2026!
+    </div>
+  </div>
+</div>
+{% endblock %}

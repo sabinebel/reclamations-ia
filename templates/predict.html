@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block titre %}Prédiction{% endblock %}
+
+{% block contenu %}
+<div class="page-header">
+  <h1>Classifier un e-mail de réclamation</h1>
+  <p>Collez le texte d'un e-mail ou importez un fichier (.txt, .pdf) pour obtenir sa catégorie prédite.</p>
+</div>
+
+<div class="card">
+  <form method="POST" action="{{ url_for('predire') }}" enctype="multipart/form-data">
+    <div class="field">
+      <label for="texte">Texte de l'e-mail</label>
+      <textarea id="texte" name="texte" placeholder="Collez ici le contenu de l'e-mail de réclamation…">{{ texte_soumis if not request.files else '' }}</textarea>
+      <div class="field-hint">Le texte est traité localement — aucune donnée n'est transmise à un service tiers (section 6.5 du mémoire).</div>
+    </div>
+
+    <div class="separateur-ou">ou</div>
+
+    <div class="field">
+      <label for="fichier">Importer un fichier</label>
+      <div class="zone-upload">
+        <div>Formats acceptés : .txt, .pdf (5 Mo max)</div>
+        <input type="file" id="fichier" name="fichier" accept=".txt,.pdf">
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn--primary">Analyser l'e-mail</button>
+  </form>
+</div>
+
+{% if resultat %}
+<div class="card" id="resultat">
+  <h2>Résultat de la classification</h2>
+
+  <div class="confiance-principale">
+    <span class="confiance-principale__valeur">{{ resultat.confiance }}%</span>
+    <div>
+      <div style="font-weight:600;">{{ resultat.categorie_libelle }}</div>
+      <div class="confiance-principale__label">score de confiance</div>
+    </div>
+  </div>
+
+  <div class="top3-liste">
+    <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-faint); margin-bottom:8px;">
+      Top 3 des catégories probables
+    </div>
+    {% for item in resultat.top3 %}
+    <div class="top3-item">
+      <div class="top3-item__label">{{ item.libelle }}</div>
+      <div class="top3-item__barre-fond">
+        <div class="top3-item__barre" data-largeur="{{ item.probabilite }}"></div>
+      </div>
+      <div class="top3-item__valeur">{{ item.probabilite }}%</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if resultat.mots_cles %}
+  <div style="margin-top:22px;">
+    <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-faint); margin-bottom:8px;">
+      Mots ayant le plus contribué à la prédiction
+    </div>
+    <div class="mots-cles">
+      {% for mc in resultat.mots_cles %}
+      <span class="mot-cle">{{ mc.mot }}</span>
+      {% endfor %}
+    </div>
+    <div class="field-hint" style="margin-top:10px;">
+      Ces termes sont ceux dont le poids TF-IDF combiné au coefficient du modèle contribue le plus
+      à la catégorie prédite (interprétabilité de la régression logistique, cf. section 8 du notebook).
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Anime les barres du Top 3 après le rendu (élément signature de l'interface)
+  document.querySelectorAll('.top3-item__barre').forEach(function (barre) {
+    const largeur = barre.getAttribute('data-largeur');
+    requestAnimationFrame(function () {
+      barre.style.width = largeur + '%';
+    });
+  });
+</script>
+{% endblock %}

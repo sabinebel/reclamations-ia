@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block titre %}Historique{% endblock %}
+
+{% block contenu %}
+<div class="page-header">
+  <h1>Historique des prédictions</h1>
+  <p>{{ resultats.total }} prédiction{{ 's' if resultats.total != 1 else '' }} enregistrée{{ 's' if resultats.total != 1 else '' }}.</p>
+</div>
+
+<div class="card">
+  <div class="toolbar">
+    <form method="GET" action="{{ url_for('historique') }}">
+      <input type="search" name="q" placeholder="Rechercher dans le texte des e-mails…" value="{{ recherche }}">
+      <select name="categorie" onchange="this.form.submit()">
+        <option value="">Toutes les catégories</option>
+        {% for cat in categories %}
+        <option value="{{ cat }}" {% if cat == categorie_filtre %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn--primary btn--sm">Filtrer</button>
+      {% if recherche or categorie_filtre %}
+      <a href="{{ url_for('historique') }}" class="btn btn--ghost btn--sm">Réinitialiser</a>
+      {% endif %}
+    </form>
+  </div>
+
+  {% if resultats.lignes %}
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Extrait de l'e-mail</th>
+        <th>Catégorie</th>
+        <th>Confiance</th>
+        <th>Utilisateur</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ligne in resultats.lignes %}
+      <tr>
+        <td style="font-family: var(--font-mono); font-size:0.78rem; white-space:nowrap;">
+          {{ ligne['horodatage'][:16].replace('T', ' ') }}
+        </td>
+        <td class="texte-tronque" title="{{ ligne['texte'] }}">{{ ligne['texte'] }}</td>
+        <td><span class="tag tag--primary">{{ ligne['categorie_libelle'] }}</span></td>
+        <td>
+          <span class="tag {% if ligne['confiance'] >= 70 %}tag--success{% else %}tag--amber{% endif %}">
+            {{ ligne['confiance'] }}%
+          </span>
+        </td>
+        <td>{{ ligne['utilisateur'] }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('supprimer_historique', id_prediction=ligne['id'], q=recherche, categorie=categorie_filtre, page=resultats.page) }}"
+                onsubmit="return confirm('Supprimer définitivement cette prédiction de l\'historique ?');">
+            <button type="submit" class="btn btn--danger btn--sm">Supprimer</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if resultats.nb_pages > 1 %}
+  <div class="pagination">
+    {% for p in range(1, resultats.nb_pages + 1) %}
+      {% if p == resultats.page %}
+        <span class="actuelle">{{ p }}</span>
+      {% else %}
+        <a href="{{ url_for('historique', q=recherche, categorie=categorie_filtre, page=p) }}">{{ p }}</a>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="etat-vide">
+    {% if recherche or categorie_filtre %}
+      Aucune prédiction ne correspond à ces critères de recherche.
+    {% else %}
+      Aucune prédiction enregistrée pour le moment — commencez par en analyser une depuis la page Prédiction.
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

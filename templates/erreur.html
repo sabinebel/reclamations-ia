@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Erreur {{ code }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="login-shell">
+    <div class="login-card" style="text-align:center;">
+      <h1 style="font-size:2.4rem; color: var(--danger); margin-bottom:8px;">{{ code }}</h1>
+      <p class="sous-titre">{{ message }}</p>
+      <a href="/" class="btn btn--primary" style="justify-content:center;">Retour à l'accueil</a>
+    </div>
+  </div>
+</body>
+</html>
